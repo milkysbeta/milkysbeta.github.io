@@ -1,7 +1,7 @@
 (() => {
-  const phone = '64220945745';
-  const openWhatsApp = (message) => {
-    window.open(`https://wa.me/${phone}?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer');
+  const email = 'admin@sweetfix.nz';
+  const openEmail = (subject, message) => {
+    window.location.href = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(message)}`;
   };
 
   document.addEventListener('submit', (event) => {
@@ -14,7 +14,7 @@
     const data = new FormData(form);
     if (form.matches('[data-purchase-form]')) {
       const product = window.SWEETFIX_SHOP_CATALOG?.products?.find((item) => item.id === data.get('product_id'));
-      openWhatsApp([
+      openEmail(`SWEETFIX shop enquiry${product ? `: ${product.title}` : ''}`, [
         'Hi Matt, this is a SWEETFIX shop enquiry.',
         product ? `Item: ${product.title} (${product.model})` : 'Item: Shop item',
         `Name: ${data.get('name') || ''}`,
@@ -27,13 +27,13 @@
       return;
     }
 
-    openWhatsApp([
+    openEmail('SWEETFIX service request', [
       'Hi Matt, I am contacting SWEETFIX from the website.',
       `Name: ${data.get('name') || ''}`,
       `Email: ${data.get('email') || ''}`,
       `Phone: ${data.get('phone') || ''}`,
       data.get('area') ? `Area: ${data.get('area')}` : '',
-      data.get('service') ? `Service: ${data.get('service')}` : '',
+      `Service: ${data.get('service') || 'Not sure yet'}`,
       data.get('device') ? `Device: ${data.get('device')}` : '',
       data.get('problem') ? `What is happening: ${data.get('problem')}` : ''
     ].filter(Boolean).join('\n'));

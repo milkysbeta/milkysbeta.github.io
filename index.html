@@ -34,8 +34,7 @@
         <nav id="site-navigation" class="site-nav" aria-label="Primary navigation">
           <a class="is-active" href="#home">Home</a>
           <a href="#services">Services</a>
-          <a class="shop-nav-link" href="/shop">Shop &amp; reuse</a>
-          <a href="#areas">Areas</a>
+          <a class="shop-nav-link" href="/shop">Shop &amp; Reuse</a>
           <a href="#about">About</a>
           <a href="#contact">Contact</a>
           
@@ -232,8 +231,11 @@
             <h2 id="contact-title">Not sure what kind of help you need?</h2>
             <p>That’s completely fine. Describe the problem in your own words and include a photo if it helps. I’ll review it and suggest the next sensible step.</p>
           </div>
-          <div class="contact-actions">
-            <button class="button button-light request-trigger" type="button">Request Service <span aria-hidden="true">→</span></button>
+          <div class="contact-actions" aria-label="Contact Matt">
+            <button class="button button-light request-trigger" type="button">Request Service</button>
+            <a class="contact-option" href="tel:+64220945745"><strong>Call Matt</strong><span>022 094 5745</span></a>
+            <a class="contact-option" href="https://wa.me/64220945745?text=Hi%20Matt%2C%20I%E2%80%99m%20contacting%20you%20through%20the%20SWEETFIX%20website." target="_blank" rel="noopener noreferrer"><strong>WhatsApp Matt</strong><span>Start a SWEETFIX message</span></a>
+            <a class="contact-option" href="mailto:admin@sweetfix.nz?subject=SWEETFIX%20website%20enquiry"><strong>Email Matt</strong><span>admin@sweetfix.nz</span></a>
           </div>
         </div>
       </section>
@@ -242,10 +244,10 @@
     <footer class="site-footer">
       <div class="shell footer-grid">
         <div>
-          <a class="brand brand-footer" href="#home" aria-label="SWEETFIX home"><img class="brand-mark" src="assets/sweetfix-logo-green.png" alt="" width="120" height="100" /><span>SWEETFIX</span></a>
+          <a class="brand brand-footer" href="#home" aria-label="SWEETFIX.nz home"><img class="brand-mark" src="assets/sweetfix-logo-green.png" alt="" width="106" height="98" /><span>SWEETFIX<small class="brand-tld">.nz</small></span></a>
           <p>Friendly technology help in the Southern Lakes.</p>
         </div>
-        <div><strong>Services</strong><a href="#services">Everyday tech help</a><a href="#data-recovery">Data recovery</a><a href="#repairs">Repairs &amp; upgrades</a><a href="/shop">Shop &amp; reuse</a></div>
+        <div><strong>Services</strong><a href="#services">Everyday tech help</a><a href="#data-recovery">Data recovery</a><a href="#repairs">Repairs &amp; upgrades</a><a href="/shop">Shop &amp; Reuse</a></div>
         <div><strong>Visit</strong><a href="#about">About Matt</a><a href="#areas">Areas covered</a><button class="footer-button request-trigger" type="button">Request Service</button></div>
       </div>
       <div class="shell footer-bottom"><span>© <span data-year></span> SWEETFIX</span><span><a href="/privacy">Privacy</a> · Wānaka • Hāwea • Southern Lakes</span></div>
@@ -271,7 +273,7 @@
           <label><span class="field-label">Email address <span class="required-mark" aria-hidden="true">*</span></span><input name="email" type="email" autocomplete="email" required /></label>
           <label><span class="field-label">Phone number</span><input name="phone" type="tel" autocomplete="tel" /></label>
           <label><span class="field-label">Area</span><select name="area" autocomplete="address-level2"><option value="">Choose an area</option><option>Wānaka</option><option>Hāwea</option><option>Hāwea Flat</option><option>Cromwell</option><option>Queenstown</option><option>Somewhere else</option></select></label>
-          <label><span class="field-label">What do you need help with? <span class="required-mark" aria-hidden="true">*</span></span><select name="service" required><option value="">Choose a service</option><option>Home technology support</option><option>Computer repair or upgrade</option><option>Data recovery or backup</option><option>Wi-Fi, printer or smart home</option><option>Remote support</option><option>Computer tuition or consulting</option><option>Solar power support</option><option>3D printing</option><option>Custom technology project</option><option>Refurbished device or item</option><option>Not sure yet</option></select></label>
+          <label><span class="field-label">What do you need help with?</span><select name="service"><option value="">Not sure yet</option><option>Home technology support</option><option>Computer repair or upgrade</option><option>Data recovery or backup</option><option>Wi-Fi, printer or smart home</option><option>Remote support</option><option>Computer tuition or consulting</option><option>Solar power support</option><option>3D printing</option><option>Custom technology project</option><option>Refurbished device or item</option></select></label>
           <label><span class="field-label">Device make and model</span><input name="device" placeholder="If known" /></label>
           <label class="form-wide"><span class="field-label">Street address</span><input name="address" autocomplete="street-address" placeholder="Helpful for visits, collection or delivery" /></label>
         </div>
@@ -279,8 +281,8 @@
         <label><span class="field-label">Helpful photos</span><input name="photos" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" multiple /><small>Add up to three JPG, PNG or WebP photos of the device, model label, screen or error message.</small></label>
         <label class="check-row"><input name="agreement" type="checkbox" required /><span>I confirm that I own, or am authorised to request work on, the device, account or system. I understand SWEETFIX will use these details to assess my request, and that diagnosis, repair and data recovery are best-efforts services with no guaranteed outcome.</span></label>
         <div class="form-footer">
-          <p>Your request will be saved with a reference number so it can be reviewed and followed up.</p>
-          <button class="button" type="submit">Ask SWEETFIX for help <span aria-hidden="true">→</span></button>
+          <p>Your request will be emailed to Matt so it can be reviewed and followed up.</p>
+          <button class="button" type="submit">Email service request</button>
         </div>
       </form>
     </dialog>

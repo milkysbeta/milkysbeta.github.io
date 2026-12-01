@@ -72,10 +72,10 @@ if (systemReducesMotion) doc.classList.add('reduce-motion');
 // Deriving the box and mask from the same four points keeps the replacement
 // website in the laptop's true proportions at every responsive crop.
 const heroScreenCorners = {
-  topLeft: { x: 559, y: 309 },
+  topLeft: { x: 559, y: 318 },
   topRight: { x: 922, y: 303 },
-  bottomRight: { x: 943, y: 552 },
-  bottomLeft: { x: 570, y: 566 },
+  bottomRight: { x: 942, y: 552 },
+  bottomLeft: { x: 571, y: 575 },
 };
 const heroScreenPoints = Object.values(heroScreenCorners);
 const heroScreenSource = {
@@ -90,6 +90,49 @@ const heroScreenPolygon = heroScreenPoints.map(({ x, y }) => {
   return `${px.toFixed(2)}% ${py.toFixed(2)}%`;
 }).join(', ');
 const positionFraction = (value, fallback = .5) => value?.endsWith('%') ? Number.parseFloat(value) / 100 : fallback;
+const solveLinearSystem = (matrix, values) => {
+  const size = values.length;
+  const rows = matrix.map((row, index) => [...row, values[index]]);
+
+  for (let column = 0; column < size; column += 1) {
+    let pivot = column;
+    for (let row = column + 1; row < size; row += 1) {
+      if (Math.abs(rows[row][column]) > Math.abs(rows[pivot][column])) pivot = row;
+    }
+    [rows[column], rows[pivot]] = [rows[pivot], rows[column]];
+
+    const divisor = rows[column][column];
+    if (Math.abs(divisor) < 1e-10) return null;
+    for (let cell = column; cell <= size; cell += 1) rows[column][cell] /= divisor;
+
+    for (let row = 0; row < size; row += 1) {
+      if (row === column) continue;
+      const factor = rows[row][column];
+      for (let cell = column; cell <= size; cell += 1) rows[row][cell] -= factor * rows[column][cell];
+    }
+  }
+
+  return rows.map((row) => row[size]);
+};
+const projectScreenStage = (width, height, points) => {
+  if (!heroScreen?.firstElementChild || !width || !height) return;
+  const source = [[0, 0], [width, 0], [width, height], [0, height]];
+  const equations = [];
+  const values = [];
+
+  source.forEach(([x, y], index) => {
+    const { x: targetX, y: targetY } = points[index];
+    equations.push([x, y, 1, 0, 0, 0, -x * targetX, -y * targetX]);
+    values.push(targetX);
+    equations.push([0, 0, 0, x, y, 1, -x * targetY, -y * targetY]);
+    values.push(targetY);
+  });
+
+  const result = solveLinearSystem(equations, values);
+  if (!result) return;
+  const [a, b, c, d, e, f, g, h] = result;
+  heroScreen.firstElementChild.style.transform = `matrix3d(${a},${d},0,${g},${b},${e},0,${h},0,0,1,0,${c},${f},0,1)`;
+};
 const placeHeroScreen = () => {
   if (!heroPhoto || !heroPhotoBase || !heroScreen || !heroPhotoBase.naturalWidth) return;
   const containerWidth = heroPhoto.clientWidth;
@@ -105,6 +148,14 @@ const placeHeroScreen = () => {
   heroScreen.style.width = `${heroScreenSource.width * scale}px`;
   heroScreen.style.height = `${heroScreenSource.height * scale}px`;
   heroScreen.style.clipPath = `polygon(${heroScreenPolygon})`;
+  projectScreenStage(
+    heroScreenSource.width * scale,
+    heroScreenSource.height * scale,
+    heroScreenPoints.map(({ x, y }) => ({
+      x: (x - heroScreenSource.x) * scale,
+      y: (y - heroScreenSource.y) * scale,
+    })),
+  );
 };
 
 if (heroPhotoBase?.complete) placeHeroScreen();

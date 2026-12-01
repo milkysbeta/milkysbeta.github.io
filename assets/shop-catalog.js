@@ -183,6 +183,18 @@
     const catalogue = window.SWEETFIX_SHOP_CATALOG;
     if (!catalogue || !Array.isArray(catalogue.products)) throw new Error('The current catalogue could not be loaded.');
       catalogue.products.forEach((product) => productById.set(product.id, product));
+      const categoryCounts = catalogue.products.reduce((counts, product) => {
+        counts[product.category] = (counts[product.category] || 0) + 1;
+        return counts;
+      }, {});
+      filters.querySelectorAll('button[data-filter]').forEach((button) => {
+        const filter = button.dataset.filter;
+        if (filter === 'Services') return;
+        const count = filter === 'All' ? catalogue.products.length : (categoryCounts[filter] || 0);
+        const badge = button.querySelector('span');
+        if (badge) badge.textContent = String(count);
+        button.hidden = count === 0;
+      });
       root.innerHTML = catalogue.products.map(productCard).join('');
       const requestedProduct = new URLSearchParams(window.location.search).get('buy');
       if (requestedProduct && productById.has(requestedProduct)) openPurchase(productById.get(requestedProduct));
