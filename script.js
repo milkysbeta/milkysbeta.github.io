@@ -390,6 +390,7 @@ requestForm?.addEventListener('submit', async (event) => {
     });
     const result = await response.json();
     if (!response.ok) throw new Error(result.error || 'Your request could not be saved.');
+    window.sfTrack?.('service_request_submit', { service: formData.get('service') || 'Not sure yet' });
     requestForm.reset();
     closeDialog();
     const emailNote = result.emailStatus === 'sent' ? ' A confirmation email is on its way.' : '';

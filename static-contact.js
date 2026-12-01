@@ -14,6 +14,7 @@
     const data = new FormData(form);
     if (form.matches('[data-purchase-form]')) {
       const product = window.SWEETFIX_SHOP_CATALOG?.products?.find((item) => item.id === data.get('product_id'));
+      window.sfTrack?.('purchase_intent', { item: product?.id || 'unknown' });
       openEmail(`SWEETFIX shop enquiry${product ? `: ${product.title}` : ''}`, [
         'Hi Matt, this is a SWEETFIX shop enquiry.',
         product ? `Item: ${product.title} (${product.model})` : 'Item: Shop item',
@@ -27,6 +28,7 @@
       return;
     }
 
+    window.sfTrack?.('service_request_submit', { service: data.get('service') || 'Not sure yet' });
     openEmail('SWEETFIX service request', [
       'Hi Matt, I am contacting SWEETFIX from the website.',
       `Name: ${data.get('name') || ''}`,
