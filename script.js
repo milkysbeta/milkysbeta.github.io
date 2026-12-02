@@ -72,8 +72,8 @@ if (systemReducesMotion) doc.classList.add('reduce-motion');
 // Deriving the box and mask from the same four points keeps the replacement
 // website in the laptop's true proportions at every responsive crop.
 const heroScreenCorners = {
-  topLeft: { x: 559, y: 325 },
-  topRight: { x: 922, y: 310 },
+  topLeft: { x: 559, y: 322 },
+  topRight: { x: 922, y: 307 },
   bottomRight: { x: 942, y: 545 },
   bottomLeft: { x: 571, y: 568 },
 };
