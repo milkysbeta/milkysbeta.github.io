@@ -72,10 +72,10 @@ if (systemReducesMotion) doc.classList.add('reduce-motion');
 // Deriving the box and mask from the same four points keeps the replacement
 // website in the laptop's true proportions at every responsive crop.
 const heroScreenCorners = {
-  topLeft: { x: 559, y: 318 },
-  topRight: { x: 922, y: 303 },
-  bottomRight: { x: 942, y: 552 },
-  bottomLeft: { x: 571, y: 575 },
+  topLeft: { x: 559, y: 325 },
+  topRight: { x: 922, y: 310 },
+  bottomRight: { x: 942, y: 545 },
+  bottomLeft: { x: 571, y: 568 },
 };
 const heroScreenPoints = Object.values(heroScreenCorners);
 const heroScreenSource = {
@@ -165,11 +165,14 @@ if ('ResizeObserver' in window && heroPhoto) new ResizeObserver(placeHeroScreen)
 
 let heroScreenIndex = 0;
 let heroScreenTimer = 0;
-const showHeroScreenMedia = (nextIndex) => {
+const showHeroScreenPhase = (nextIndex) => {
   if (!heroScreenMedia.length) return;
-  heroScreenIndex = nextIndex % heroScreenMedia.length;
+  const phaseCount = heroScreenMedia.length + 1;
+  heroScreenIndex = nextIndex % phaseCount;
+  const showOriginalScreen = heroScreenIndex === heroScreenMedia.length;
+  heroScreen?.classList.toggle('is-showing-original', showOriginalScreen);
   heroScreenMedia.forEach((media, index) => {
-    const active = index === heroScreenIndex;
+    const active = !showOriginalScreen && index === heroScreenIndex;
     media.classList.toggle('is-active', active);
     if (media instanceof HTMLVideoElement) {
       if (active) media.play().catch(() => {});
@@ -183,7 +186,7 @@ const stopHeroScreenRotation = () => {
 };
 const startHeroScreenRotation = () => {
   if (systemReducesMotion || heroScreenMedia.length < 2 || heroScreenTimer || document.hidden) return;
-  heroScreenTimer = window.setInterval(() => showHeroScreenMedia(heroScreenIndex + 1), 9000);
+  heroScreenTimer = window.setInterval(() => showHeroScreenPhase(heroScreenIndex + 1), 9000);
 };
 startHeroScreenRotation();
 document.addEventListener('visibilitychange', () => {
