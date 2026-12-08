@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Infinity Mirror · LED layout</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#191d1e;color:#e7e9df;font:15px/1.5 system-ui;color-scheme:dark}main{max-width:1180px;margin:auto;padding:26px}a{color:#b8e0d3}h1{font:normal clamp(32px,5vw,54px) Georgia;margin:.25em 0}p{color:#c4ceca}.layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:22px}section,aside{border:1px solid #454e4c;background:#22292a;border-radius:10px;padding:14px}svg{width:100%;max-height:68vh;display:block}label{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:12px 0}input,select,button{font:inherit;padding:5px 8px}input[type=number]{width:89px}button{width:100%;margin-top:12px}text{fill:#dce9e5;font:4px system-ui;pointer-events:none}.part{stroke:#5f746c;stroke-width:2.2;stroke-linecap:round}.pixel{fill:#ebcc82;stroke:#292316;stroke-width:.2;cursor:crosshair}.pixel:hover{fill:white}.face{font-weight:bold;fill:#aabcb4;font-size:4.6px}#counts{min-height:2.8em}#detail{min-height:3em}@media(max-width:760px){.layout{grid-template-columns:1fr}}
+</style>
+<main><a href="../?optics=1">← Optical Bench</a><h1>LED strip layout</h1>
+<p>Number LEDs against the actual eight rail segments in the 153.6 mm cassette. Face 1 is the right-hand flat in the front view.</p>
+<div class="layout"><section><svg id="project" viewBox="-95 -100 190 200" role="img" aria-label="Numbered LEDs on the six flats"></svg><p id="detail" aria-live="polite">Point to an LED to read its bus address and face.</p></section>
+<aside><label>Pitch preset <select id="density"><option value="30">30 pixels/m</option><option value="60" selected>60 pixels/m</option><option value="100">100 pixels/m</option><option value="144">144 pixels/m</option><option value="custom">Custom</option></select></label>
+<label>Cut pitch (mm) <input id="pitch" type="number" required min="4" max="50" step=".001" value="16.667"></label>
+<label>End allowance (mm) <input id="margin" type="number" required min="0" max="15" step=".5" value="1"></label>
+<label>Data entry face <select id="first"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label>
+<label>Data direction <select id="direction"><option value="1">Counterclockwise</option><option value="-1">Clockwise</option></select></label>
+<p id="counts" role="status">Loading rail geometry…</p>
+<button id="export" disabled>Export pixel map CSV</button>
+<p>Each address represents one independently controlled cut cell. Verify the actual strip markings, cut spacing and corner jumpers. This layout does not flash the firmware or specify electrical load.</p></aside>
+</div></main>
+<script type="module">
+const $=id=>document.getElementById(id);
+const ns='http://www.w3.org/2000/svg';
+function shape(tag,attributes,text){
+ const e=document.createElementNS(ns,tag);
+ for(const [key,value] of Object.entries(attributes))e.setAttribute(key,value);
+ if(text!==undefined)e.textContent=text;
+ return e;
+}
+const svg=$('project');let rails=[],rows=[];
+const transform=(flat,x,y)=>{const a=flat*Math.PI/3;return [x*Math.cos(a)-y*Math.sin(a),-(x*Math.sin(a)+y*Math.cos(a))]};
+function draw(){
+ if(!rails.length)return;
+ const pitch=+$('pitch').value,margin=+$('margin').value,first=+$('first').value-1,dir=+$('direction').value;
+ svg.replaceChildren();rows=[];
+ $('export').disabled=true;
+ $('detail').textContent='Point to an LED to read its bus address and face.';
+ if(!$('pitch').checkValidity()||!$('margin').checkValidity()){
+  $('counts').textContent='Enter a cut pitch from 4 to 50 mm and an end allowance from 0 to 15 mm.';
+  return;
+ }
+ const outline=Array.from({length:6},(_,i)=>transform(i,76.8,76.8/Math.sqrt(3)));
+ svg.append(shape('polygon',{points:outline.map(v=>v.join(',')).join(' '),fill:'#313b3b',stroke:'#879e92','stroke-width':'.5'}));
+ for(let i=0;i<6;i++){
+  const flat=(first+dir*i+6)%6;
+  const [tx,ty]=transform(flat,83,0);svg.append(shape('text',{x:tx,y:ty,'text-anchor':'middle',class:'face'},'F'+(flat+1)));
+  const runs=rails.filter(r=>r.flat===flat).sort((a,b)=>dir*(a.lo-b.lo));
+  for(const run of runs){
+   const [x1,y1]=transform(flat,run.x,run.lo),[x2,y2]=transform(flat,run.x,run.hi);
+   svg.append(shape('line',{x1,y1,x2,y2,class:'part'}));
+   const count=Math.max(0,Math.floor((run.hi-run.lo-margin*2+1e-6)/pitch));
+   const middle=(run.lo+run.hi)/2;
+   for(let j=0;j<count;j++){
+    const offset=middle+dir*(j-(count-1)/2)*pitch,[x,y]=transform(flat,run.x,offset);
+    const pixel={address:rows.length,face:flat+1,rail:run.index+1,cell:j+1,x,y:-y,z:run.z};rows.push(pixel);
+    const mark=shape('circle',{cx:x,cy:y,r:1,class:'pixel'});
+    const label='LED '+pixel.address+' · face '+pixel.face+' · rail '+pixel.rail+' · cell '+pixel.cell;
+    mark.append(shape('title',{},label));mark.addEventListener('pointerenter',()=>$('detail').textContent=label);
+    svg.append(mark);
+    const [lx,ly]=transform(flat,run.x-4,offset);
+    svg.append(shape('text',{x:lx,y:ly,'text-anchor':'middle','dominant-baseline':'middle','font-size':pitch<8?'2.5':'3.5'},pixel.address));
+   }
+  }
+ }
+ $('counts').textContent=rows.length+' pixels across '+rails.length+' rails. '+(rows.length?'Addresses 0–'+(rows.length-1)+'.':'');
+ $('export').disabled=!rows.length;
+}
+$('density').onchange=()=>{if($('density').value!=='custom')$('pitch').value=(1000/+$('density').value).toFixed(3);draw()};
+$('pitch').oninput=()=>{$('density').value='custom';draw()};
+for(const id of ['margin','first','direction'])$(id).oninput=draw;
+$('export').onclick=()=>{
+ const csv=['address,face,rail,cell,x_mm,y_mm,z_mm',...rows.map(p=>[p.address,p.face,p.rail,p.cell,p.x.toFixed(3),p.y.toFixed(3),p.z.toFixed(3)].join(','))].join('\n');
+ const url=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));const a=document.createElement('a');a.href=url;a.download='infinity-mirror-led-map.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
+try{
+ const r=await fetch('geometry.json');if(!r.ok)throw Error(r.status);
+ const d=await r.json();
+ rails=Object.entries(d.parts).filter(([name])=>name.startsWith('LED_carrier_')).map(([name,p])=>{
+  const [, ,flat,index]=name.split('_').map((v,i)=>i<2?v:Number(v));
+  const a=flat*Math.PI/3,c=Math.cos(a),s=Math.sin(a);
+  const tangent=p.v.map(([x,y])=>-s*x+c*y),radial=p.v.map(([x,y])=>c*x+s*y);
+  return {flat,index,lo:Math.min(...tangent),hi:Math.max(...tangent),x:Math.min(...radial),z:(Math.min(...p.v.map(v=>v[2]))+Math.max(...p.v.map(v=>v[2])))/2};
+ });
+ draw();
+}catch(e){$('counts').textContent='Rail geometry unavailable.';console.error(e)}
+</script></html>

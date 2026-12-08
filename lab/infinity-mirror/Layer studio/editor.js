@@ -18,19 +18,22 @@ async function list(){const rows=await transact('readonly',s=>s.getAll());$('lib
 function values(){return Object.fromEntries(keys.map(k=>[k,$(k).value]))}
 function num(key){return Number($(key).value)||0}
 const fmt=x=>Number(x.toFixed(4));
-const corners=Array.from({length:6},(_,i)=>{const a=(i*60-90)*Math.PI/180;return [Math.cos(a)*74.478,Math.sin(a)*74.478]});
+const optical=new URLSearchParams(location.search).has('optics');
+const plateWidth=optical?136:129,plateHeight=plateWidth*2/Math.sqrt(3);
+if(optical)document.querySelector('#holder option[value="cad"]').textContent='Two lower ears · optical bench';
+const corners=Array.from({length:6},(_,i)=>{const a=(i*60-90)*Math.PI/180;return [Math.cos(a)*plateHeight/2,Math.sin(a)*plateHeight/2]});
 function edgePoint(a,b){const t=4/Math.sqrt(3)/Math.hypot(b[0]-a[0],b[1]-a[1]);return a.map((v,i)=>fmt(v+(b[i]-v)*t)).join(' ')}
 const outline=corners.map((v,i)=> (i?'L':'M')+edgePoint(v,corners[(i+5)%6])+' A4 4 0 0 1 '+edgePoint(v,corners[(i+1)%6])).join(' ')+' Z';
 function guides(target){
  target.append(elem('path',{d:outline,fill:'none',stroke:'#dfccb2','stroke-width':.48,'stroke-dasharray':'2 1.5'}));
  const holder=$('holder').value;
- const marks=holder==='cad'?[0,2,4].map(i=>({x:61.5,y:-14,w:3,h:10,rot:-i*60})):holder==='feet'?[{x:-25,y:54,w:5,h:3},{x:20,y:54,w:5,h:3}]:holder==='tabs'?[{x:-64,y:5,w:5,h:6},{x:59,y:5,w:5,h:6}]:[];
+ const marks=holder==='cad'&&optical?[240,300].map(a=>({x:68.9,y:-4,w:2.5,h:8,rot:-a})):holder==='cad'?[0,2,4].map(i=>({x:61.5,y:-14,w:3,h:10,rot:-i*60})):holder==='feet'?[{x:-25,y:54,w:5,h:3},{x:20,y:54,w:5,h:3}]:holder==='tabs'?[{x:-64,y:5,w:5,h:6},{x:59,y:5,w:5,h:6}]:[];
  for(const m of marks)target.append(elem('rect',{x:m.x,y:m.y,width:m.w,height:m.h,transform:'rotate('+(m.rot||0)+')',fill:'#ffac4c','fill-opacity':.65,stroke:'#4c351a','stroke-width':.4}));
 }
 let curveY=[...edgeDefaults],handle=null,cutCache=null;
 if(window.parent!==window)document.body.classList.add('embedded');
 function cutGeometry(){
- const config={x:num('x'),y:num('y'),angle:num('angle'),scale:Math.max(.01,num('scale')/100)*Math.max(129/source.w,148.956/source.h)};
+ const config={x:num('x'),y:num('y'),angle:num('angle'),scale:Math.max(.01,num('scale')/100)*Math.max(plateWidth/source.w,plateHeight/source.h)};
  const key=JSON.stringify([config,curveY,num('tipHeight')]);
  if(cutCache?.source!==source||cutCache.key!==key){
    const result=buildTips(source,config,curveY,num('tipHeight'),outline);
@@ -57,7 +60,7 @@ function draw(root=$('plate'),exporting=false){
    if(exporting)visible.lastChild.setAttribute('fill','#161717');
   }catch(e){if(exporting)throw e;status(e.message);}
  }else if(source){
-  const scale=Math.max(.01,num('scale')/100)*Math.max(129/source.w,148.956/source.h);
+  const scale=Math.max(.01,num('scale')/100)*Math.max(plateWidth/source.w,plateHeight/source.h);
   const group=elem('g',{transform:'translate('+num('x')+' '+num('y')+') rotate('+num('angle')+') scale('+scale+') translate('+(-source.w/2)+' '+(-source.h/2)+')'});
   if(exporting&&source.svg){const v=parse(source.svg);v.setAttribute('width',source.w);v.setAttribute('height',source.h);group.append(document.importNode(v,true))}
   else group.append(elem('image',{width:source.w,height:source.h,href:source.uri}));
@@ -83,12 +86,12 @@ async function artwork(blob){
  source={svg,uri,w:img.naturalWidth,h:img.naturalHeight};if(!svg)$('ending').value='whole';status('Artwork loaded. Placement stays editable.');draw();
 }
 function download(blob,suffix){const a=document.createElement('a'),url=URL.createObjectURL(blob);a.href=url;a.download=($('name').value.trim()||'Mirror plate')+suffix;a.click();setTimeout(()=>URL.revokeObjectURL(url),5000)}
-function exportSvg(){const root=elem('svg',{width:'129mm',height:'148.956mm',viewBox:'-64.5 -74.478 129 148.956'});draw(root,true);return new Blob([new XMLSerializer().serializeToString(root)],{type:'image/svg+xml'})}
+function exportSvg(){const root=elem('svg',{width:plateWidth+'mm',height:plateHeight+'mm',viewBox:[-plateWidth/2,-plateHeight/2,plateWidth,plateHeight].join(' ')});draw(root,true);return new Blob([new XMLSerializer().serializeToString(root)],{type:'image/svg+xml'})}
 function guarded(fn){return async(...args)=>{try{await fn(...args)}catch(e){status(e.message||String(e))}}}
 $('vector').onclick=guarded(()=>download(exportSvg(),'.svg'));
 async function pngArt(){
  const im=new Image();im.src=await readData(exportSvg());await im.decode();
- const c=document.createElement('canvas');c.height=1600;c.width=Math.round(1600*129/148.956);
+ const c=document.createElement('canvas');c.height=1600;c.width=Math.round(1600*plateWidth/plateHeight);
  c.getContext('2d').drawImage(im,0,0,c.width,c.height);
  return await new Promise(r=>c.toBlob(r));
 }

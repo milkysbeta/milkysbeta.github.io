@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Infinity Mirror · A/B/C render review</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#19191a;color:#f2ebe0;font:15px/1.5 system-ui;color-scheme:dark}main{max-width:1780px;margin:auto;padding:clamp(14px,3.5vw,48px)}h1{font:normal clamp(36px,5vw,60px) Georgia;margin:6px 0 16px}p{color:#c0bdb6}a{color:#e4d9c8}.current-render{margin:0 0 24px}.current-render img{aspect-ratio:auto;max-height:64vh}.options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}article{background:#242424;border:1px solid #42403b;border-radius:9px;overflow:hidden}article.selected{border-color:#e2bd88}article img{width:100%;height:auto;aspect-ratio:1.15;object-fit:contain;background:#202020;display:block}article div{padding:10px 14px}h2{display:flex;gap:12px;align-items:baseline;font:normal 20px Georgia;margin:0 0 8px}strong{font:700 14px system-ui;color:#e2bd88}label{display:block;margin:8px 0}textarea{width:100%;min-height:70px;padding:7px;border:1px solid #5f5b53;border-radius:5px}nav a{margin-right:18px}@media(max-width:780px){.options{grid-template-columns:1fr}}
+</style>
+<main><nav><a href="./">Rounded Studio</a><a href="./?optics=1">Optical Bench</a></nav>
+<h1>Exploded render review</h1>
+<p>Pick a lead reference, or leave notes on what you want to carry forward from each image. Click a render for the full-size version.</p>
+<article class="current-render"><a href="Optical%20bench/Gallery%20B%20updated%20%C2%B7%20exploded.png" target="_blank" rel="noopener"><img src="Optical%20bench/Gallery%20B%20updated%20%C2%B7%20exploded.png" alt="Current Optical Bench model in the soft lighting selected from B"></a><div><h2><strong>B updated</strong> Current Optical Bench model</h2><a href="Optical%20bench/Gallery%20B%20updated%20%C2%B7%20assembled.png">Assembled render</a> · <a href="./?optics=1">Free-orbit model</a></div></article>
+<h2>Original lighting references</h2>
+<div class="options">
+<article><a href="render-references/Reference%20A.png" target="_blank" rel="noopener"><img src="render-references/Reference%20A.png" alt="Rounded Studio exploded render"></a><div><h2><strong>A</strong> Rounded Studio</h2><label><input name="lead" value="A" type="radio"> Lead reference</label><label>Notes on A<textarea data-note="A"></textarea></label></div></article>
+<article><a href="render-references/Reference%20B.png" target="_blank" rel="noopener"><img src="render-references/Reference%20B.png" alt="Opal Service revision exploded render"></a><div><h2><strong>B</strong> Opal Service Revision</h2><label><input name="lead" value="B" type="radio"> Lead reference</label><label>Notes on B<textarea data-note="B"></textarea></label></div></article>
+<article><a href="render-references/Reference%20C.png" target="_blank" rel="noopener"><img src="render-references/Reference%20C.png" alt="Cactus Tide exploded cassette render"></a><div><h2><strong>C</strong> Cactus Tide</h2><label><input name="lead" value="C" type="radio"> Lead reference</label><label>Notes on C<textarea data-note="C"></textarea></label></div></article>
+</div><p>Selection and notes are saved in this browser.</p></main>
+<script>
+const prefix='infinity-mirror-render-review:';
+const radios=[...document.querySelectorAll('input[name="lead"]')];
+for(const radio of radios){
+ radio.checked=localStorage.getItem(prefix+'lead')===radio.value;
+ radio.closest('article').classList.toggle('selected',radio.checked);
+ radio.onchange=()=>{localStorage.setItem(prefix+'lead',radio.value);for(const r of radios)r.closest('article').classList.toggle('selected',r.checked)};
+}
+for(const note of document.querySelectorAll('[data-note]')){
+ const key=prefix+note.dataset.note;
+ note.value=localStorage.getItem(key)||'';
+ note.oninput=()=>localStorage.setItem(key,note.value);
+}
+</script></html>
